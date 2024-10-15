@@ -1,0 +1,52 @@
+.tab-container {
+  margin: 40px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid #e1e1e1;
+  background-color: #f1f1f1;
+}
+.tab-items {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  border-radius: 5px;
+  border: 1px solid #5bc22a;
+
+  padding: 10px;
+}
+.item {
+  margin-right: 10px;
+  padding: 5px;
+  border-radius: 5px;
+
+  /* &.active::before {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 4px;
+    top: 139px;
+    background-color: red;
+  } */
+}
+@media screen and (max-width: 500px) {
+  .tab-items {
+    flex-direction: column;
+  }
+}
+.tab-underline {
+  height: 2px;
+  background-color: transparent;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.tab-underline.quimicos {
+  background-color: blue; /* Cor para a aba Químicos */
+}
+
+.tab-underline.biologicos {
+  background-color: green; /* Cor para a aba Biológicos */
+}
+
+.tab-underline.agrobiologicos {
+  background-color: orange; /* Cor para a aba Agrobiológicos */
+}
