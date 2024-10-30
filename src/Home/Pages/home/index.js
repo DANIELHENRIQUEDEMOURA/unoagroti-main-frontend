@@ -1,6 +1,7 @@
 import React from 'react';
 
-
 export default function HomePage() {
-    return <h1>HomePage</h1>
+    return (
+        <h2>Selecione um eixo ecológico para seleção dos sistemas</h2>
+    )
 }

@@ -1,8 +1,5 @@
 import axios from "axios";
 
-
-// const URL_BASE = process.env.REACT_APP_API_URL
-const URL_BASE = `${process.env.REACT_APP_BACK_URL}`
 const CancelToken = axios.CancelToken;
 const source = CancelToken.source();
 
@@ -11,7 +8,7 @@ const fetchApi = async (data, path, method='GET', params={}) => {
         'Content-Type': 'application/json'
     }
 
-    if (!path.includes('login') && !path.includes('register'))
+    if (!path.includes('login') && !path.includes('usuario-from-login'))
         headers.Authorization = `Token ${localStorage.getItem('AuthorizationToken')}`;
 
     let response;
@@ -22,18 +19,19 @@ const fetchApi = async (data, path, method='GET', params={}) => {
             method,
             params,
             cancelToken: source.token,
-            url: `${URL_BASE + path}`
+            url: path
         });
+        console.log(response);
         return response;
 
     } catch (error) {
         if (axios.isAxiosError(error)) {
             // handleAxiosError(error);
-            // console.log('handleAxiosError', error.response)
+            console.log('handleAxiosError', error.response)
             return error.response
         } else {
             // handleUnexpectedError(error);
-            // console.log('handleUnexpectedError', error.toJSON())
+            console.log('handleUnexpectedError', error.toJSON())
         }
     }
 }

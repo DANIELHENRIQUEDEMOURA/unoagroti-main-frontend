@@ -10,6 +10,7 @@ import PlotListPage from "./pages/plot/list";
 import GridOnIcon from '@material-ui/icons/GridOn';
 import ImageAspectRatioIcon from '@material-ui/icons/ImageAspectRatio';*/
 import DashboardIcon from '@material-ui/icons/Dashboard';
+import HomePage from "./Home/Pages/home";
 /*import GroupWorkIcon from '@material-ui/icons/GroupWork';
 import AgriculturalYearFormPage from "./pages/agricultural-year/form";
 import DateRangeIcon from '@material-ui/icons/DateRange';
@@ -37,9 +38,9 @@ export const router = [
     },*/
     {
         path: '/home',
-        text: 'Template Component',
+        text: 'Home',
         icon: <DashboardIcon />,
-        component: <h1>Template Component</h1>
+        component: <HomePage />
     },
 
     /*{

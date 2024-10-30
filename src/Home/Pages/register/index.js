@@ -11,6 +11,7 @@ import Container from '@material-ui/core/Container';
 import {Link, useHistory, useLocation} from "react-router-dom";
 import {useForm} from "react-hook-form";
 import ApiService from "../../../service";
+import {toast} from "react-toastify";
 
 const useStyles = makeStyles((theme) => ({
     paper: {
@@ -20,15 +21,20 @@ const useStyles = makeStyles((theme) => ({
         alignItems: 'center',
     },
     avatar: {
-        margin: theme.spacing(1),
+        margin: theme.spacing(10),
         backgroundColor: theme.palette.secondary.main,
     },
     form: {
         width: '100%', // Fix IE 11 issue.
         marginTop: theme.spacing(3),
     },
+    access: {
+        marginBottom: theme.spacing(3),
+        color: "forestgreen"
+    },
     submit: {
-        margin: theme.spacing(3, 0, 2),
+        margin: theme.spacing(5, 0, 5),
+        color: "white"
     },
 }));
 
@@ -39,11 +45,31 @@ export default function RegisterPage({useAuth}) {
     let auth = useAuth();
 
     const onSubmit = async (data) => {
-        let response = await ApiService.post(data, 'register/');
-        if (response?.status !== 200) return;
+        data.id_grupo_usuario = 2;//grupo geral
+        console.log(data);
+        let response = await ApiService.post(data, `${process.env.REACT_APP_TAGRI_URL_REST}`+'usuario-from-login/');
+        if (response?.status !== 200) {
+            toast.error(response.data.message, {
+                position: toast.POSITION.TOP_RIGHT,
+            });
+            return;
+        }
 
-        response = await ApiService.post(data, 'login/');
-        if (response?.status !== 200) return;
+        toast.success('Usuário criado com sucesso!', {
+            position: toast.POSITION.TOP_RIGHT,
+        });
+
+        response = await ApiService.post(data, `${process.env.REACT_APP_TAGRI_URL_RPC}`+'login/');
+        if (response?.status !== 200) {
+            toast.error(response.data.message, {
+                position: toast.POSITION.TOP_RIGHT,
+            });
+            return
+        }
+
+        toast.success('Autenticado com sucesso!', {
+            position: toast.POSITION.TOP_RIGHT,
+        });
 
         localStorage.setItem('AuthorizationToken', response.data.token);
 
@@ -57,23 +83,25 @@ export default function RegisterPage({useAuth}) {
             <CssBaseline />
             <div className={classes.paper}>
                 <Avatar className={classes.avatar}>
-                    <LockOutlinedIcon />
+                    <LockOutlinedIcon/>
                 </Avatar>
-                <Typography component="h1" variant="h5">
-                    Registrar-se
-                </Typography>
+                <div className={classes.access}>
+                    <Typography component="h1" variant="h6">
+                        Criar conta
+                    </Typography>
+                </div>
                 <form className={classes.form} onSubmit={handleSubmit(onSubmit)}>
                     <Grid container spacing={2}>
                         <Grid item xs={12}>
                             <TextField
-                                {...register('username', {required: true, minLength: 3})}
-                                name="username"
+                                {...register('nome', {required: true, minLength: 3})}
+                                name="nome"
                                 variant="outlined"
                                 fullWidth
-                                id="username"
+                                id="nome"
                                 label="Usuário"
-                                error={!!errors['username']}
-                                helperText={errors['username']?.message}
+                                error={!!errors['nome']}
+                                helperText={errors['nome']?.message}
                                 autoFocus
                             />
                         </Grid>
@@ -93,16 +121,16 @@ export default function RegisterPage({useAuth}) {
                         </Grid>
                         <Grid item xs={12}>
                             <TextField
-                                {...register('password', {required: true, minLength: 3})}
+                                {...register('senha', {required: true, minLength: 3})}
                                 variant="outlined"
                                 fullWidth
-                                name="password"
+                                name="senha"
                                 label="Senha"
                                 type="password"
-                                id="password"
+                                id="senha"
                                 autoComplete="current-password"
-                                error={!!errors['password']}
-                                helperText={errors['password']?.message}
+                                error={!!errors['senha']}
+                                helperText={errors['senha']?.message}
                             />
                         </Grid>
                     </Grid>
@@ -115,15 +143,18 @@ export default function RegisterPage({useAuth}) {
                     >
                         Registrar-se
                     </Button>
-                    <Grid container justifyContent="flex-end">
+                    <Grid container justifyContent="center">
                         <Grid item>
                             <Link to={'login'} variant="body2">
-                                já tem uma conta? Entrar
+                                <Typography>
+                                    <b>Já sou cadastrado</b>
+                                </Typography>
+
                             </Link>
                         </Grid>
                     </Grid>
                 </form>
             </div>
         </Container>
-    );
+);
 }

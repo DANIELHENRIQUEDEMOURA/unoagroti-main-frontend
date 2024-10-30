@@ -3,10 +3,7 @@ import Avatar from '@material-ui/core/Avatar';
 import Button from '@material-ui/core/Button';
 import CssBaseline from '@material-ui/core/CssBaseline';
 import TextField from '@material-ui/core/TextField';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Checkbox from '@material-ui/core/Checkbox';
 import Grid from '@material-ui/core/Grid';
-import Box from '@material-ui/core/Box';
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
@@ -15,7 +12,8 @@ import {Link, useHistory, useLocation} from "react-router-dom";
 import ApiService from "../../../service";
 import {useForm} from "react-hook-form";
 import SnackBarComponent from "../../../GroundRecommendation/Components/shared/snack-bar";
-
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const useStyles = makeStyles((theme) => ({
     paper: {
@@ -25,16 +23,21 @@ const useStyles = makeStyles((theme) => ({
         alignItems: 'center',
     },
     avatar: {
-        margin: theme.spacing(1),
+        margin: theme.spacing(10),
         backgroundColor: theme.palette.secondary.main,
+    },
+    access: {
+        marginBottom: theme.spacing(3),
+        color: "forestgreen"
     },
     form: {
         width: '100%', // Fix IE 11 issue.
         marginTop: theme.spacing(1),
     },
     submit: {
-        margin: theme.spacing(3, 0, 2),
-    },
+        margin: theme.spacing(5, 0, 5),
+        color: "white"
+    }
 }));
 
 export default function LoginPage({useAuth}) {
@@ -46,11 +49,17 @@ export default function LoginPage({useAuth}) {
     let auth = useAuth();
 
     const onSubmit = async (data) => {
-        let response = await ApiService.post(data, 'login/');
+        let response = await ApiService.post(data, `${process.env.REACT_APP_TAGRI_URL_RPC}`+'login/');
         if (response?.status !== 200) {
-
+            toast.error(response.data.message, {
+                position: toast.POSITION.TOP_RIGHT,
+            });
             return
         }
+
+        toast.success('Autenticado com sucesso!', {
+            position: toast.POSITION.TOP_RIGHT,
+        });
         localStorage.setItem('AuthorizationToken', response.data.token);
 
         auth.signin(() => {
@@ -65,37 +74,39 @@ export default function LoginPage({useAuth}) {
                 <Avatar className={classes.avatar}>
                     <LockOutlinedIcon />
                 </Avatar>
-                <Typography component="h1" variant="h5">
-                    Login
-                </Typography>
+                <div className={classes.access}>
+                    <Typography component="h1" variant="h6">
+                        Acesse sua conta:
+                    </Typography>
+                </div>
                 <SnackBarComponent severity={'error'} message={snackBarMessage} open={snackBarOpen}  />
                 <form className={classes.form} onSubmit={handleSubmit(onSubmit)}>
                     <Grid container spacing={2}>
                         <Grid item xs={12}>
                             <TextField
-                                {...register('username', {required: true, minLength: 3})}
-                                name="username"
+                                {...register('email', {required: true, minLength: 3})}
+                                name="email"
                                 variant="outlined"
                                 fullWidth
-                                id="username"
-                                label="Usuário"
-                                error={!!errors['username']}
-                                helperText={errors['username']?.message}
+                                id="email"
+                                label="E-mail"
+                                error={!!errors['email']}
+                                helperText={errors['email']?.message}
                                 autoFocus
                             />
                         </Grid>
                         <Grid item xs={12}>
                             <TextField
-                                {...register('password', {required: true, minLength: 3})}
+                                {...register('senha', {required: true, minLength: 3})}
                                 variant="outlined"
                                 fullWidth
-                                name="password"
+                                name="senha"
                                 label="Senha"
                                 type="password"
-                                id="password"
+                                id="senha"
                                 autoComplete="current-password"
-                                error={!!errors['password']}
-                                helperText={errors['password']?.message}
+                                error={!!errors['senha']}
+                                helperText={errors['senha']?.message}
                             />
                         </Grid>
                     </Grid>
@@ -108,10 +119,12 @@ export default function LoginPage({useAuth}) {
                     >
                         Entrar
                     </Button>
-                    <Grid container>
+                    <Grid container justifyContent="center">
                         <Grid item>
                             <Link to={'register'} variant="body2">
-                                {"Não tem uma conta? Inscrever-se"}
+                                <Typography>
+                                    Não tem uma conta? <b>Inscrever-se</b>
+                                </Typography>
                             </Link>
                         </Grid>
                     </Grid>

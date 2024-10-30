@@ -15,8 +15,9 @@ import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemIcon from '@material-ui/core/ListItemIcon';
 import ListItemText from '@material-ui/core/ListItemText';
-import InboxIcon from '@material-ui/icons/MoveToInbox';
-import MailIcon from '@material-ui/icons/Mail';
+import {SettingsOutlined} from "@material-ui/icons";
+import {NatureOutlined} from "@material-ui/icons";
+import {MonetizationOnOutlined} from "@material-ui/icons";
 import {Menu, MenuItem} from "@material-ui/core";
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import {Link, useHistory, useLocation} from "react-router-dom";
@@ -28,6 +29,7 @@ const drawerWidth = 240;
 const useStyles = makeStyles((theme) => ({
     root: {
         display: 'flex',
+        color: "darkgreen"
     },
     appBar: {
         zIndex: theme.zIndex.drawer + 1,
@@ -35,6 +37,8 @@ const useStyles = makeStyles((theme) => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
         }),
+        backgroundColor: "forestgreen",
+        color: "white"
     },
     appBarShift: {
         marginLeft: drawerWidth,
@@ -43,6 +47,8 @@ const useStyles = makeStyles((theme) => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
         }),
+        backgroundColor: "forestgreen",
+        color: "white"
     },
     menuButton: {
         marginRight: 36,
@@ -61,6 +67,8 @@ const useStyles = makeStyles((theme) => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
         }),
+        backgroundColor: "forestgreen",
+        color: "white"
     },
     drawerClose: {
         transition: theme.transitions.create('width', {
@@ -72,6 +80,8 @@ const useStyles = makeStyles((theme) => ({
         [theme.breakpoints.up('sm')]: {
             width: theme.spacing(9) + 1,
         },
+        backgroundColor: "forestgreen",
+        color: "white"
     },
     toolbar: {
         display: 'flex',
@@ -83,9 +93,8 @@ const useStyles = makeStyles((theme) => ({
     },
     content: {
         flexGrow: 1,
-        padding: theme.spacing(3),
+        padding: theme.spacing(10),
     },
-
     rootAppBar: {
         flexGrow: 1,
     },
@@ -110,18 +119,22 @@ export default function TemplateComponent({useAuth, content}) {
         setAnchorEl(event.currentTarget);
     };
 
+    const handleAxesOptions = () => {
+
+    }
+
     const handleClose = () => {
         setAnchorEl(null);
         localStorage.removeItem('AuthorizationToken');
         auth.signout(() => history.push("/"));
     };
-
     const handleDrawerOpen = () => {
         setOpen(true);
-    };
 
+    };
     const handleDrawerClose = () => {
         setOpen(false);
+
     };
 
     return (
@@ -143,7 +156,7 @@ export default function TemplateComponent({useAuth, content}) {
                         <MenuIcon />
                     </IconButton>
                     <Typography variant="h6" className={classes.titleAppBar}>
-                        APP
+                        Sustentabilidade
                     </Typography>
                     <div>
                         <IconButton
