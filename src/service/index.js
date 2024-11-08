@@ -21,7 +21,6 @@ const fetchApi = async (data, path, method='GET', params={}) => {
             cancelToken: source.token,
             url: path
         });
-        console.log(response);
         return response;
 
     } catch (error) {

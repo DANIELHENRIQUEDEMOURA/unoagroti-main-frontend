@@ -15,9 +15,6 @@ import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemIcon from '@material-ui/core/ListItemIcon';
 import ListItemText from '@material-ui/core/ListItemText';
-import {SettingsOutlined} from "@material-ui/icons";
-import {NatureOutlined} from "@material-ui/icons";
-import {MonetizationOnOutlined} from "@material-ui/icons";
 import {Menu, MenuItem} from "@material-ui/core";
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import {Link, useHistory, useLocation} from "react-router-dom";
@@ -38,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
             duration: theme.transitions.duration.leavingScreen,
         }),
         backgroundColor: "forestgreen",
-        color: "white"
+        color: "white",
     },
     appBarShift: {
         marginLeft: drawerWidth,
@@ -78,7 +75,7 @@ const useStyles = makeStyles((theme) => ({
         overflowX: 'hidden',
         width: theme.spacing(7) + 1,
         [theme.breakpoints.up('sm')]: {
-            width: theme.spacing(9) + 1,
+            width: theme.spacing(8),
         },
         backgroundColor: "forestgreen",
         color: "white"
@@ -93,7 +90,8 @@ const useStyles = makeStyles((theme) => ({
     },
     content: {
         flexGrow: 1,
-        padding: theme.spacing(10),
+        paddingLeft: '5%',
+        paddingTop: '5%',
     },
     rootAppBar: {
         flexGrow: 1,
@@ -104,6 +102,9 @@ const useStyles = makeStyles((theme) => ({
     titleAppBar: {
         flexGrow: 1,
     },
+    menuList: {
+
+    }
 }));
 
 export default function TemplateComponent({useAuth, content}) {
@@ -203,14 +204,14 @@ export default function TemplateComponent({useAuth, content}) {
                 }}
             >
                 <div className={classes.toolbar}>
-                    <IconButton onClick={handleDrawerClose}>
+                    <IconButton onClick={handleDrawerClose} style={{color:"white"}}>
                         {theme.direction === 'rtl' ? <ChevronRightIcon /> : <ChevronLeftIcon />}
                     </IconButton>
                 </div>
                 <Divider />
                 <List>
                     {router.map((item, index) => {
-                        if(!item.path.includes('list') || item.path === '/') return;
+                        if(!item.path.includes('menu') || item.path === '/') return;
                         return (
                             <ListItem
                                 button
@@ -220,7 +221,11 @@ export default function TemplateComponent({useAuth, content}) {
                                 <ListItemIcon>
                                     {item.icon}
                                 </ListItemIcon>
-                                <ListItemText primary={item.text} />
+                                <ListItemText primary={
+                                    <div>
+                                        {item.text}
+                                    </div>
+                                } />
                             </ListItem>
                         )
                     })}
