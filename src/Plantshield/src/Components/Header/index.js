@@ -2,18 +2,17 @@ import Button from "react-bootstrap/Button";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
-import { NavLink, useNavigate } from "react-router-dom";
+import {NavLink, useHistory} from "react-router-dom";
 
 import "./styles.css";
 import useAuth from "../../hooks/useAuth";
 const Header = () => {
   const { user, signout } = useAuth();
-  console.log(user, "user");
-  const navigate = useNavigate();
+  let history = useHistory();
 
   const handleLoggout = () => {
     signout();
-    navigate("/login");
+    history.replace("/login");
   };
   return (
     <Navbar expand="lg" style={{ backgroundColor: "#5BC22A" }}>

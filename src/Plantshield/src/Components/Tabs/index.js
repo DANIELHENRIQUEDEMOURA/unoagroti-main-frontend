@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./styles.css";
 import * as S from "./styled";
 import { useLocation, useParams } from "react-router-dom";
-import api from "../../services/axios";
+import ApiService from "../../../../service";
 import { Card, Placeholder } from "react-bootstrap";
 import jsPDF from "jspdf";
 
@@ -14,41 +14,64 @@ const ProductTabs = ({ products, onFilter }) => {
 
   const MyCard = ({ nome, imagem, onClick, infos }) => {
     return (
-      <Card
-        style={{
-          margin: "10px",
-          width: "190px",
-          cursor: "pointer", // Adicione cursor pointer para indicar que é clicável
-        }}
-        onClick={onClick}
-      >
-        <Card.Img
-          variant="top"
-          src={
-            imagem !== ""
-              ? imagem
-              : "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/360_F_473254957_bxG9yf4ly7OBO5I0O5KABlN930GwaMQz.jpg"
-          }
-        />
-        <Card.Body style={{ border: "1px solid #f1f1f1", fontSize: "12px" }}>
-          <Card.Title>{nome || infos.marcacomercial}</Card.Title>
-        </Card.Body>
-        <Card.Footer style={{ border: "1px solid #f1f1f1", fontSize: "12px" }}>
-          <Card.Title
+        <Card
             style={{
-              color: "#0099ff",
-              display: "flex",
-              justifyContent: "end",
+              margin: "10px",
+              width: "200px", // Define uma largura consistente
               cursor: "pointer",
+              boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Adiciona uma sombra suave
+              borderRadius: "8px", // Bordas arredondadas
+              overflow: "hidden", // Garante que nada "vaze" do card
             }}
-            onClick={() => generatePdf(infos)}
+            onClick={onClick}
+        >
+          <Card.Img
+              variant="top"
+              src={
+                imagem !== ""
+                    ? imagem
+                    : "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/360_F_473254957_bxG9yf4ly7OBO5I0O5KABlN930GwaMQz.jpg"
+              }
+              style={{
+                objectFit: "cover", // Mantém a proporção da imagem
+                height: "150px", // Define uma altura fixa
+                width: "100%", // Garante que preencha toda a largura do card
+              }}
+          />
+          <Card.Body
+              style={{
+                border: "1px solid #f1f1f1",
+                fontSize: "12px",
+                textAlign: "center", // Centraliza o texto
+                padding: "10px", // Espaçamento interno
+              }}
           >
-            Baixar Bula
-          </Card.Title>
-        </Card.Footer>
-      </Card>
+            <Card.Title>{nome || infos.marcacomercial}</Card.Title>
+          </Card.Body>
+          <Card.Footer
+              style={{
+                border: "1px solid #f1f1f1",
+                fontSize: "12px",
+                backgroundColor: "#f9f9f9", // Fundo levemente cinza
+                textAlign: "center", // Centraliza o botão
+                padding: "10px",
+              }}
+          >
+            <Card.Title
+                style={{
+                  color: "#0099ff",
+                  cursor: "pointer",
+                  fontSize: "14px", // Tamanho de fonte ajustado
+                }}
+                onClick={() => generatePdf(infos)}
+            >
+              Baixar Bula
+            </Card.Title>
+          </Card.Footer>
+        </Card>
     );
   };
+
   const skeleton = (count) => {
     const placeholders = [];
 
@@ -74,7 +97,6 @@ const ProductTabs = ({ products, onFilter }) => {
     return placeholders;
   };
   const route = useLocation();
-  console.log(route.state, "STATEE PASSED");
   const handleGetProductsByCategory = async (category) => {
     const typesCategory = {
       quimicos: "quimico",
@@ -84,16 +106,13 @@ const ProductTabs = ({ products, onFilter }) => {
     try {
       // idPragaOrDoenca
       setLoading(true);
-      const res = await api.post("/produtos", {
+      const res = await ApiService.post({
         type: typesCategory[category],
-        nameOfProblem: route.state.nameOfProblem,
-        idPragaOrDoenca: route.state.idPragaOrDoenca,
-      });
+        nameOfProblem: route.state.state.nameOfProblem,
+        idPragaOrDoenca: route.state.state.idPragaOrDoenca,
+      }, `${process.env.REACT_APP_PLANTSHIELD_URL_REST}produtos/`);
+
       setProducts(res.data);
-      console.log(res);
-      if (res) {
-        console.log(res, "RESSSS");
-      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -183,16 +202,25 @@ const ProductTabs = ({ products, onFilter }) => {
         {loading ? (
           <S.listCultures>{skeleton()}</S.listCultures>
         ) : (
-          <S.listCultures>
-            {productsBd.map((objeto) => (
-              <MyCard
-                key={objeto.id}
-                nome={objeto.ingredienteativo}
-                imagem={objeto.imagem}
-                infos={objeto}
-              />
-            ))}
-          </S.listCultures>
+            <S.listCultures>
+              <div
+                  style={{
+                    display: "flex", // Exibe os cards lado a lado
+                    flexWrap: "wrap", // Permite que os cards quebrem linha
+                    justifyContent: "center", // Centraliza os cards
+                    gap: "15px", // Espaçamento entre os cards
+                  }}
+              >
+                {productsBd.map((objeto) => (
+                    <MyCard
+                        key={objeto.id}
+                        nome={objeto.ingredienteativo}
+                        imagem={objeto.imagem}
+                        infos={objeto}
+                    />
+                ))}
+              </div>
+            </S.listCultures>
         )}
         {!productsBd.length > 0 && (
           <S.noProds>Não há produtos recomendados ainda :(</S.noProds>

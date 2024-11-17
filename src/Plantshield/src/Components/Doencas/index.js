@@ -1,17 +1,14 @@
 import Button from "react-bootstrap/Button";
-import Container from "react-bootstrap/Container";
-import Nav from "react-bootstrap/Nav";
-import Navbar from "react-bootstrap/Navbar";
-import { Edit as EditIcon, Delete as DeleteIcon } from "@mui/icons-material";
+import { Edit as EditIcon } from "@mui/icons-material";
 import Modal from "react-bootstrap/Modal";
 import Form from "react-bootstrap/Form";
 import { toast } from "react-toastify";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import {useHistory, useLocation} from "react-router-dom";
 import * as S from "./styles";
 import { useEffect, useRef, useState } from "react";
-import api from "../../services/axios";
 import { Card, CardGroup, Placeholder } from "react-bootstrap";
+import ApiService from "../../../../service";
 
 const { createClient } = require("@supabase/supabase-js");
 const supabase = createClient(
@@ -32,8 +29,11 @@ const MyCard = ({
     <Card
       style={{
         margin: "10px",
-        width: "250px",
-        cursor: "pointer", // Adicione cursor pointer para indicar que é clicável
+        width: "200px", // Define uma largura consistente
+        cursor: "pointer",
+        boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Adiciona uma sombra suave
+        borderRadius: "8px", // Bordas arredondadas
+        overflow: "hidden", // Garante que nada "vaze" do card
       }}
       onClick={onClick}
     >
@@ -53,7 +53,11 @@ const MyCard = ({
       )}
 
       <Card.Img
-        style={{ height: "150px", objectFit: "cover" }}
+          style={{
+            objectFit: "cover", // Mantém a proporção da imagem
+            height: "150px", // Define uma altura fixa
+            width: "100%", // Garante que preencha toda a largura do card
+          }}
         variant="top"
         src={
           imagem !== ""
@@ -61,7 +65,12 @@ const MyCard = ({
             : "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/360_F_473254957_bxG9yf4ly7OBO5I0O5KABlN930GwaMQz.jpg"
         }
       />
-      <Card.Body style={{ border: "1px solid #f1f1f1", fontSize: "12px" }}>
+      <Card.Body style={{
+        border: "1px solid #f1f1f1",
+        fontSize: "12px",
+        textAlign: "center", // Centraliza o texto
+        padding: "10px", // Espaçamento interno
+      }}>
         <Card.Title>{nome}</Card.Title>
       </Card.Body>
     </Card>
@@ -72,17 +81,16 @@ const Doencas = () => {
   const [loading, setLoading] = useState(false);
   const [modalOpen, setOpenModal] = useState(false);
   const route = useLocation();
-  const navigate = useNavigate();
+  let history = useHistory();
   const fileInputRef = useRef();
-  const isEnabledEdit = route.pathname === "/doencas-list";
+  const isEnabledEdit = route.pathname.includes('doencas-list');
   const [selectedDoenca, setSelectedDoenca] = useState({}); // Estado para rastrear a doença selecionada
-  console.log(route.pathname, "navigate");
   const handleDoencas = async () => {
     try {
       setLoading(true);
-      const res = await api.post("/doencas", {
-        id_parte_cultura: route?.state?.id,
-      });
+      const res = await ApiService.post({
+        id_parte_cultura: route?.state.state?.id,
+      }, `${process.env.REACT_APP_PLANTSHIELD_URL_REST}doencas`);
 
       setDoencas(res.data.reverse());
       console.log(res);
@@ -129,10 +137,8 @@ const Doencas = () => {
     handleDoencas();
   }, []);
   const handleNavigate = (obj) => {
-    console.log(route, "ROUTEEE");
-    console.log(obj, "NOME");
-    if (route.pathname === "/doencas") {
-      navigate(`/recomendacao/${obj.nome}`, {
+    if (route.pathname.includes("doencas")) {
+      history.replace(`/plantshield/recomendacao/${obj.nome}`, {
         state: {
           nameOfProblem: "id_doenca",
           idPragaOrDoenca: obj.id,
@@ -157,7 +163,7 @@ const Doencas = () => {
     selectedDoenca.imagem = selectedFile;
 
     try {
-      const { data, error } = await supabase.storage
+      /*const { data, error } = await supabase.storage
         .from("tcc2")
         .upload(selectedFile.name, selectedFile, {
           cacheControl: "3600",
@@ -170,15 +176,14 @@ const Doencas = () => {
       const update = await api.post("/doencas/edit", selectedDoenca);
       toast.success("Doença editada com sucesso!", {
         position: toast.POSITION.TOP_RIGHT,
-      });
-      console.log(update, "UPDATE");
+      });*/
     } catch (error) {
       toast.error("Erro ao editar doença!", {
         position: toast.POSITION.TOP_RIGHT,
       });
     }
   };
-  console.log(selectedDoenca);
+
   return (
     <S.Container>
       <S.titleContainer>
@@ -188,6 +193,7 @@ const Doencas = () => {
         <S.listCultures>{skeleton()}</S.listCultures>
       ) : (
         <S.listCultures>
+
           {doencas.map((objeto) => (
             <>
               <MyCard

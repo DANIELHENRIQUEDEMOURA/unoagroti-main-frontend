@@ -6,9 +6,11 @@ import EnvironmentMenu from "./Home/Pages/home/Axes/Environment";
 import {SettingsOutlined} from "@material-ui/icons";
 import {NatureOutlined} from "@material-ui/icons";
 import {AttachMoneyOutlined} from "@material-ui/icons";
-import { green } from '@mui/material/colors';
+import {green} from '@material-ui/core/colors';
+import {PlantshieldRouter} from "./Plantshield/src/Routes";
 
-export const router = [
+const plantshieldRouter = PlantshieldRouter;
+const menuRouter = [
     {
         path: '/home',
         text: 'Home',
@@ -33,4 +35,6 @@ export const router = [
         icon: <NatureOutlined style={{fontSize: 25, color: green[50]}} />,
         component: <EnvironmentMenu />
     },
-]
+];
+console.log([...menuRouter, ...plantshieldRouter])
+export const router = [...menuRouter, ...plantshieldRouter]

@@ -1,27 +1,37 @@
 import React, { useEffect, useState } from "react";
 import * as S from "./styles";
-import Footer from "../Footer/index";
 import { Card, CardGroup, Placeholder } from "react-bootstrap";
-import { Outlet, useNavigate } from "react-router-dom";
-import api from "../../services/axios";
-import usePath from "../../hooks/usePath";
+import {useHistory} from "react-router-dom";
+import ApiService from "../../../../service";
 
 const MyCard = ({ nome, imagem, onClick }) => {
   return (
     <Card
-      style={{
-        margin: "10px",
-        width: "250px",
-        cursor: "pointer", // Adicione cursor pointer para indicar que é clicável
-      }}
+        style={{
+          margin: "10px",
+          width: "200px", // Define uma largura consistente
+          cursor: "pointer",
+          boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Adiciona uma sombra suave
+          borderRadius: "8px", // Bordas arredondadas
+          overflow: "hidden", // Garante que nada "vaze" do card
+        }}
       onClick={onClick}
     >
       <Card.Img
         variant="top"
         src={imagem}
-        style={{ objectFit: "cover", height: "130px" }}
+        style={{
+          objectFit: "cover", // Mantém a proporção da imagem
+          height: "150px", // Define uma altura fixa
+          width: "100%", // Garante que preencha toda a largura do card
+        }}
       />
-      <Card.Body style={{ border: "1px solid #f1f1f1" }}>
+      <Card.Body style={{
+        border: "1px solid #f1f1f1",
+        fontSize: "12px",
+        textAlign: "center", // Centraliza o texto
+        padding: "10px", // Espaçamento interno
+      }}>
         <Card.Title>{nome}</Card.Title>
       </Card.Body>
     </Card>
@@ -29,14 +39,13 @@ const MyCard = ({ nome, imagem, onClick }) => {
 };
 
 const ParteCulturaMilho = () => {
-  const navigate = useNavigate();
+  let history = useHistory();
+
   const [loading, setLoading] = useState(false);
 
-  const { path, generatePath } = usePath();
-  const partesPath = ["Colmo, Folha, Espiga, Raiz"];
   const handleNavigate = (objeto) => {
-    navigate(`/pragas-doencas`, { state: objeto });
-    generatePath(`${objeto.nome}`);
+    const newPath = `/plantshield/pragas-doencas/${objeto.nome.replace(/ /g,"_")}`; // Gera a nova rota manualmente
+    history.replace(newPath, { state: objeto });
   };
   const skeleton = (count) => {
     const placeholders = [];
@@ -66,7 +75,7 @@ const ParteCulturaMilho = () => {
   const handleGetCultures = async () => {
     try {
       setLoading(true);
-      const culturesData = await api.get("/partecultura");
+      const culturesData = await ApiService.get(`${process.env.REACT_APP_PLANTSHIELD_URL_REST}partecultura/`);
       console.log(culturesData);
       setParteCultura(culturesData.data);
     } catch (error) {
@@ -78,8 +87,8 @@ const ParteCulturaMilho = () => {
 
   useEffect(() => {
     handleGetCultures();
-    partesPath.map((part) => {
-      console.log("executei");
+    /*partesPath.map((part) => {
+      console.log(part);
       if (path.includes(`/${part}`)) {
         const newPath = path.replace(part, "");
         console.log(newPath, "NEW");
@@ -87,7 +96,7 @@ const ParteCulturaMilho = () => {
         generatePath(newPath);
       }
       return part;
-    });
+    });*/
   }, []);
 
   return (
@@ -99,7 +108,12 @@ const ParteCulturaMilho = () => {
         <S.listCultures>{skeleton()}</S.listCultures>
       ) : (
         <S.listCultures>
-          <CardGroup>
+          <CardGroup style={{
+            display: "flex", // Exibe os cards lado a lado
+            flexWrap: "wrap", // Permite que os cards quebrem linha
+            justifyContent: "center", // Centraliza os cards
+            gap: "15px", // Espaçamento entre os cards
+          }}>
             {parteCultura.map((objeto) => (
               <MyCard
                 key={objeto.id}

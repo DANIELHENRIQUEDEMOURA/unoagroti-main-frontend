@@ -29,18 +29,20 @@ export default function AppNavigation() {
                             <RegisterPage useAuth={useAuth} />
                         </Route>
                         {router.map((item, index) => {
-                            if (item.path === '/')
+                            if (item.path === '/') {
                                 return (
                                     <PrivateRoute exact key={index} path={item.path}>
                                         <TemplateComponent useAuth={useAuth} content={item.component} />
                                     </PrivateRoute>
                                 )
-                            else
+                            } else {
                                 return (
                                     <PrivateRoute key={index} path={item.path}>
                                         <TemplateComponent useAuth={useAuth} content={item.component} />
                                     </PrivateRoute>
                                 )
+                            }
+
                         })}
                     </Switch>
                 </div>

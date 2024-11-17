@@ -20,6 +20,7 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import {Link, useHistory, useLocation} from "react-router-dom";
 import {theme} from "../../../theme";
 import {router} from "../../../router";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const drawerWidth = 240;
 
@@ -91,7 +92,9 @@ const useStyles = makeStyles((theme) => ({
     content: {
         flexGrow: 1,
         paddingLeft: '5%',
+        paddingRight: '5%',
         paddingTop: '5%',
+        paddingBottom: '5%',
     },
     rootAppBar: {
         flexGrow: 1,
@@ -213,20 +216,22 @@ export default function TemplateComponent({useAuth, content}) {
                     {router.map((item, index) => {
                         if(!item.path.includes('menu') || item.path === '/') return;
                         return (
-                            <ListItem
-                                button
-                                key={index}
-                                selected={location.pathname.split('/').pop() === item.path.split('/').pop()}
-                                component={Link} to={item.path}>
-                                <ListItemIcon>
-                                    {item.icon}
-                                </ListItemIcon>
-                                <ListItemText primary={
-                                    <div>
-                                        {item.text}
-                                    </div>
-                                } />
-                            </ListItem>
+                            <Tooltip title={item.text} placement="right">
+                                <ListItem
+                                    button
+                                    key={index}
+                                    selected={location.pathname.split('/').pop() === item.path.split('/').pop()}
+                                    component={Link} to={item.path}>
+                                    <ListItemIcon>
+                                        {item.icon}
+                                    </ListItemIcon>
+                                    <ListItemText primary={
+                                        <div>
+                                            {item.text}
+                                        </div>
+                                    } />
+                                </ListItem>
+                            </Tooltip>
                         )
                     })}
                 </List>

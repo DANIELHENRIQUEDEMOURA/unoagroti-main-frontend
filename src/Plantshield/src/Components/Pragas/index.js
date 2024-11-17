@@ -1,16 +1,13 @@
 import Button from "react-bootstrap/Button";
-import Container from "react-bootstrap/Container";
-import Nav from "react-bootstrap/Nav";
-import Navbar from "react-bootstrap/Navbar";
-import { NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
+import {useHistory, useLocation} from "react-router-dom";
 import * as S from "./styles";
 import Modal from "react-bootstrap/Modal";
 import Form from "react-bootstrap/Form";
 import { toast } from "react-toastify";
 import { useEffect, useRef, useState } from "react";
-import api from "../../services/axios";
-import { Card, CardGroup, Placeholder } from "react-bootstrap";
-import { Edit as EditIcon, Delete as DeleteIcon } from "@mui/icons-material";
+import { Card, Placeholder } from "react-bootstrap";
+import { Edit as EditIcon } from "@mui/icons-material";
+import ApiService from "../../../../service";
 
 const { createClient } = require("@supabase/supabase-js");
 const supabase = createClient(
@@ -31,8 +28,11 @@ const MyCard = ({
     <Card
       style={{
         margin: "10px",
-        width: "250px",
-        cursor: "pointer", // Adicione cursor pointer para indicar que é clicável
+        width: "200px", // Define uma largura consistente
+        cursor: "pointer",
+        boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Adiciona uma sombra suave
+        borderRadius: "8px", // Bordas arredondadas
+        overflow: "hidden", // Garante que nada "vaze" do card
       }}
       onClick={onClick}
     >
@@ -56,14 +56,23 @@ const MyCard = ({
 
       <Card.Img
         variant="top"
-        style={{ height: "150px", objectFit: "cover" }}
+        style={{
+          objectFit: "cover", // Mantém a proporção da imagem
+          height: "150px", // Define uma altura fixa
+          width: "100%", // Garante que preencha toda a largura do card
+        }}
         src={
           imagem !== "null"
             ? imagem
             : "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/360_F_473254957_bxG9yf4ly7OBO5I0O5KABlN930GwaMQz.jpg"
         }
       />
-      <Card.Body style={{ border: "1px solid #f1f1f1", fontSize: "12px" }}>
+      <Card.Body style={{
+        border: "1px solid #f1f1f1",
+        fontSize: "12px",
+        textAlign: "center", // Centraliza o texto
+        padding: "10px", // Espaçamento interno
+      }}>
         <Card.Title>{nome}</Card.Title>
       </Card.Body>
     </Card>
@@ -71,7 +80,8 @@ const MyCard = ({
 };
 const Pragas = () => {
   const [pragasData, setPragasData] = useState([{}]);
-  const navigate = useNavigate();
+  let history = useHistory();
+
   const fileInputRef = useRef();
 
   const [selectedPraga, setSelectedPraga] = useState({}); // Estado para rastrear a doença selecionada
@@ -106,7 +116,7 @@ const Pragas = () => {
     selectedPraga.imagem = selectedFile;
 
     try {
-      const { data, error } = await supabase.storage
+      /*const { data, error } = await supabase.storage
         .from("tcc2")
         .upload(selectedFile.name, selectedFile, {
           cacheControl: "3600",
@@ -116,11 +126,14 @@ const Pragas = () => {
         "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/";
       pathimg = pathimg + data.path;
       selectedPraga.imagem = pathimg;
-      const update = await api.post("/pragas/edit", selectedPraga);
+      const update = await ApiService.post(
+          selectedPraga,
+          `${process.env.REACT_APP_PLANTSHIELD_URL_REST}pragas/edit`
+      );*/
+      //todo: precisa ver como vamos fazer para upload
       toast.success("Doença editada com sucesso!", {
         position: toast.POSITION.TOP_RIGHT,
       });
-      console.log(update, "UPDATE");
     } catch (error) {
       toast.error("Erro ao editar doença!", {
         position: toast.POSITION.TOP_RIGHT,
@@ -128,20 +141,15 @@ const Pragas = () => {
     }
   };
   const route = useLocation();
-  const isEnabledEdit = route.pathname === "/pragas-list";
+  const isEnabledEdit = route.pathname.includes('pragas-list');
 
-  console.log(route, "NAVIGATE");
   const handlePragas = async () => {
     try {
       setLoading(true);
-      const res = await api.post("/pragas", {
-        id_parte_cultura: route?.state?.id,
-      });
+      const res = await ApiService.post({
+        id_parte_cultura: route?.state.state?.id,
+      }, `${process.env.REACT_APP_PLANTSHIELD_URL_REST}pragas`);
       setPragasData(res.data.reverse());
-      console.log(res);
-      if (res) {
-        console.log(res, "RESSSS");
-      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -160,8 +168,8 @@ const Pragas = () => {
   };
   const handleNavigate = (obj) => {
     console.log(obj.nome, "NOME");
-    if (route.pathname === "/pragas") {
-      navigate(`/recomendacao/${obj.nome}`, {
+    if (route.pathname.includes('pragas')) {
+      history.replace(`/plantshield/recomendacao/${obj.nome}`, {
         state: {
           nameOfProblem: "id_praga",
           idPragaOrDoenca: obj.id,
@@ -187,32 +195,41 @@ const Pragas = () => {
       {loading ? (
         <S.listCultures>{skeleton()}</S.listCultures>
       ) : (
-        <S.listCultures>
-          {pragasData.map((objeto) => (
-            <MyCard
-              key={objeto.id}
-              nome={objeto.nome}
-              imagem={objeto.imagem}
-              obj={objeto}
-              onClick={() => handleNavigate(objeto)}
-              setSelectedPraga={setSelectedPraga}
-              openModal={handleOpenModal}
-              closeModal={handleCloseModal}
-              isEnabledEdit={isEnabledEdit}
-            />
-          ))}
-        </S.listCultures>
-      )}
+          <S.listCultures>
+            <div
+                style={{
+                  display: "flex", // Exibe os cards lado a lado
+                  flexWrap: "wrap", // Permite que os cards quebrem linha
+                  justifyContent: "center", // Centraliza os cards
+                  gap: "15px", // Espaçamento entre os cards
+                }}
+            >
+              {pragasData.map((objeto) => (
+                  <MyCard
+                      key={objeto.id}
+                      nome={objeto.nome}
+                      imagem={objeto.imagem}
+                      obj={objeto}
+                      onClick={() => handleNavigate(objeto)}
+                      setSelectedPraga={setSelectedPraga}
+                      openModal={handleOpenModal}
+                      closeModal={handleCloseModal}
+                      isEnabledEdit={isEnabledEdit}
+                  />
+              ))}
+            </div>
+          </S.listCultures>
+        )}
       <Modal
-        show={modalOpen}
-        size="lg"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
+          show={modalOpen}
+          size="lg"
+          aria-labelledby="contained-modal-title-vcenter"
+          centered
       >
         <Modal.Header closeButton>
           <Modal.Title
-            id="contained-modal-title-vcenter"
-            className="text-center"
+              id="contained-modal-title-vcenter"
+              className="text-center"
           >
             Editar Praga.
           </Modal.Title>
@@ -245,7 +262,7 @@ const Pragas = () => {
         </Modal.Body>
         <Modal.Footer>
           <Button onClick={() => handleCloseModal()}>Close</Button>
-          <Button onClick={() => handleSubmit()} variant="success">
+          <Button onClick={{/*() => handleSubmit()*/}} variant="success">
             Salvar
           </Button>
         </Modal.Footer>

@@ -9,7 +9,7 @@ const fetchApi = async (data, path, method='GET', params={}) => {
     }
 
     if (!path.includes('login') && !path.includes('usuario-from-login'))
-        headers.Authorization = `Token ${localStorage.getItem('AuthorizationToken')}`;
+        headers.Authorization = `Bearer ${localStorage.getItem('AuthorizationToken')}`;
 
     let response;
     try {

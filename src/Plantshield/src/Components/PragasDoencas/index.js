@@ -1,36 +1,43 @@
-// Home.js
+// index.js
 import React, { useEffect, useState } from "react";
 import * as S from "./styles";
-import Footer from "../Footer/index";
 import {
   Card,
-  CardDeck,
   CardGroup,
-  ListGroup,
   Placeholder,
 } from "react-bootstrap";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import {useHistory, useLocation, useParams} from "react-router-dom";
 
-import api from "../../services/axios";
 import usePath from "../../hooks/usePath";
 
 const MyCard = ({ nome, imagem, onClick }) => {
   return (
     <Card
-      style={{
-        margin: "10px",
-        width: "250px",
-      }}
+        style={{
+          margin: "10px",
+          width: "200px", // Define uma largura consistente
+          cursor: "pointer",
+          boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Adiciona uma sombra suave
+          borderRadius: "8px", // Bordas arredondadas
+          overflow: "hidden", // Garante que nada "vaze" do card
+        }}
       onClick={onClick}
     >
       <Card.Img
         variant="top"
         src={imagem}
-        style={{ objectFit: "cover", height: "130px" }} // Defina a altura desejada
+        style={{
+          objectFit: "cover", // Mantém a proporção da imagem
+          height: "150px", // Define uma altura fixa
+          width: "100%", // Garante que preencha toda a largura do card
+        }} // Defina a altura desejada
       />
-      <Card.Body style={{ border: "1px solid #f1f1f1" }}>
+      <Card.Body style={{
+        border: "1px solid #f1f1f1",
+        fontSize: "12px",
+        textAlign: "center", // Centraliza o texto
+        padding: "10px", // Espaçamento interno
+      }}>
         <Card.Title>{nome}</Card.Title>
       </Card.Body>
     </Card>
@@ -38,12 +45,10 @@ const MyCard = ({ nome, imagem, onClick }) => {
 };
 const PragasDoencas = () => {
   const { nome } = useParams();
-  const navigate = useNavigate();
+  let history = useHistory();
+
   const [loading, setLoading] = useState(false);
   const location = useLocation();
-  console.log(location, "DATAAAAA");
-  const { path, generatePath } = usePath();
-  const pathPartes = ["doencas", "pragas"];
   const skeleton = (count) => {
     const placeholders = [];
 
@@ -79,8 +84,7 @@ const PragasDoencas = () => {
       img: "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/images.jpeg",
       onClick: (name) => {
         location.state.type = name.toLowerCase();
-        generatePath("/pragas");
-        navigate(`/pragas`, { state: location.state });
+        history.replace(`/plantshield/pragas`, location.state);
       },
     },
     {
@@ -88,8 +92,7 @@ const PragasDoencas = () => {
       img: "https://owslqnvbsqlynydnpfer.supabase.co/storage/v1/object/public/tcc2/download%20(1).jpeg",
       onClick: (name) => {
         location.state.type = name.toLowerCase();
-        generatePath("/doencas");
-        navigate(`/doencas`, { state: location.state });
+        history.replace(`/plantshield/doencas`, location.state);
       },
     },
   ];
@@ -102,7 +105,12 @@ const PragasDoencas = () => {
         <S.listCultures>{skeleton()}</S.listCultures>
       ) : (
         <S.listCultures>
-          <CardGroup>
+          <CardGroup style={{
+            display: "flex", // Exibe os cards lado a lado
+            flexWrap: "wrap", // Permite que os cards quebrem linha
+            justifyContent: "center", // Centraliza os cards
+            gap: "15px", // Espaçamento entre os cards
+          }}>
             {pragasDoencas.map((objeto) => (
               <MyCard
                 key={objeto.id}

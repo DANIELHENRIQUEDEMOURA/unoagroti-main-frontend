@@ -46,7 +46,6 @@ export default function RegisterPage({useAuth}) {
 
     const onSubmit = async (data) => {
         data.id_grupo_usuario = 2;//grupo geral
-        console.log(data);
         let response = await ApiService.post(data, `${process.env.REACT_APP_TAGRI_URL_REST}`+'usuario-from-login/');
         if (response?.status !== 200) {
             toast.error(response.data.message, {
