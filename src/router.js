@@ -8,8 +8,10 @@ import {NatureOutlined} from "@material-ui/icons";
 import {AttachMoneyOutlined} from "@material-ui/icons";
 import {green} from '@material-ui/core/colors';
 import {PlantshieldRouter} from "./Plantshield/src/Routes";
+import {GreenvisionRouter} from "./Greenvision/src/Routes";
 
 const plantshieldRouter = PlantshieldRouter;
+const greenvisionRouter = GreenvisionRouter;
 const menuRouter = [
     {
         path: '/home',
@@ -36,5 +38,4 @@ const menuRouter = [
         component: <EnvironmentMenu />
     },
 ];
-console.log([...menuRouter, ...plantshieldRouter])
-export const router = [...menuRouter, ...plantshieldRouter]
+export const router = [...menuRouter, ...plantshieldRouter, ...greenvisionRouter]

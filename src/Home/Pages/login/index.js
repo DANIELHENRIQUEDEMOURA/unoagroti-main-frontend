@@ -11,7 +11,7 @@ import Container from '@material-ui/core/Container';
 import {Link, useHistory, useLocation} from "react-router-dom";
 import ApiService from "../../../service";
 import {useForm} from "react-hook-form";
-import SnackBarComponent from "../../../GroundRecommendation/Components/shared/snack-bar";
+import SnackBarComponent from "../../Components/shared/snack-bar";
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -49,6 +49,7 @@ export default function LoginPage({useAuth}) {
     let auth = useAuth();
 
     const onSubmit = async (data) => {
+        console.log(data)
         let response = await ApiService.post(data, `${process.env.REACT_APP_TAGRI_URL_RPC}`+'login/');
         if (response?.status !== 200) {
             toast.error(response.data.message, {
@@ -61,6 +62,8 @@ export default function LoginPage({useAuth}) {
             position: toast.POSITION.TOP_RIGHT,
         });
         localStorage.setItem('AuthorizationToken', response.data.token);
+        localStorage.setItem('UserId', response.data.user_id);
+        document.cookie = `UserId=${response.data.user_id}`;
 
         auth.signin(() => {
             history.replace('/home');

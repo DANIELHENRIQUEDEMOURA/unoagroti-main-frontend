@@ -1,5 +1,4 @@
-import {useHistory} from "react-router-dom";
-
+import { useHistory } from "react-router-dom";
 import React, { useState } from "react";
 import {
     Box,
@@ -14,6 +13,7 @@ import {
 } from "@material-ui/core";
 import { CheckCircle, ExpandMore } from "@material-ui/icons";
 import { green, grey } from "@material-ui/core/colors";
+import Tooltip from "@material-ui/core/Tooltip";
 
 export default function TechnicMenu() {
     let history = useHistory();
@@ -53,7 +53,7 @@ export default function TechnicMenu() {
             </Typography>
 
             <List component="nav" aria-label="main mailbox folders">
-                {/* Option 1 */}
+                {/* Option 1 - Plantshield (Habilitado) */}
                 <ListItem
                     button
                     onClick={() => handleSelectOption("plantshield")}
@@ -76,33 +76,30 @@ export default function TechnicMenu() {
                     <Card>
                         <CardContent>
                             <Typography variant="body2" color="textSecondary" component="p">
-                                O protótipo visa prover recomendações de produtos agroquímicos e agrobiológicos adequadas com
-                                melhorias em arquitetura, disponibilização dos dados via API, e a construção de um
-                                aplicativo para web e mobile, visando torná-lo mais acessível e efetivo.
+                                O protótipo visa prover recomendações de produtos agroquímicos e agrobiológicos
+                                de acordo com doenças e pragas específicas na cultura do milho. Os dados disponíveis devem estar devidamente atualizados com o sistem Agrofit, do Ministério da Agricultura.
                             </Typography>
                         </CardContent>
                     </Card>
                 </Collapse>
 
-                {/* Option 2 */}
-                <ListItem
-                    button
-                    onClick={() => handleSelectOption("ground-recommendation")}
-                    style={{
-                        border: selectedOption === "ground-recommendation" ? `2px solid ${green[500]}` : "2px solid transparent",
-                        borderRadius: 8,
-                        marginBottom: 8,
-                    }}
-                >
-                    <CheckCircle
+                {/* Option 2 - Ground Recommendation (Desabilitado) */}
+                <Tooltip title="Sistema ainda em implementação..." placement="bottom-end">
+                    <ListItem
+                        disabled
                         style={{
-                            color: selectedOption === "ground-recommendation" ? green[500] : grey[400],
-                            marginRight: 8,
+                            border: "2px solid transparent",
+                            borderRadius: 8,
+                            marginBottom: 8,
+                            backgroundColor: grey[200],
+                            cursor: "not-allowed",
                         }}
-                    />
-                    <ListItemText primary="Manejo de adubação" />
-                    <ExpandMore />
-                </ListItem>
+                    >
+                        <CheckCircle style={{ color: grey[400], marginRight: 8 }} />
+                        <ListItemText primary="Manejo de adubação" />
+                        <ExpandMore />
+                    </ListItem>
+                </Tooltip>
                 <Collapse in={expanded === "ground-recommendation"} timeout="auto" unmountOnExit>
                     <Card>
                         <CardContent>
@@ -115,7 +112,7 @@ export default function TechnicMenu() {
                     </Card>
                 </Collapse>
 
-                {/* Option 3 */}
+                {/* Option 3 - Greenvision (Habilitado) */}
                 <ListItem
                     button
                     onClick={() => handleSelectOption("greenvision")}
@@ -125,12 +122,10 @@ export default function TechnicMenu() {
                         marginBottom: 8,
                     }}
                 >
-                    <CheckCircle
-                        style={{
-                            color: selectedOption === "greenvision" ? green[500] : grey[400],
-                            marginRight: 8,
-                        }}
-                    />
+                    <CheckCircle style={{
+                        color: selectedOption === "greenvision" ? green[500] : grey[400],
+                        marginRight: 8,
+                    }} />
                     <ListItemText primary="Recomendação de fungicidas baseado em análises foliares da cultura do milho" />
                     <ExpandMore />
                 </ListItem>

@@ -26,6 +26,7 @@ const fetchApi = async (data, path, method='GET', params={}) => {
     } catch (error) {
         if (axios.isAxiosError(error)) {
             // handleAxiosError(error);
+            console.log('handleAxiosError', error)
             console.log('handleAxiosError', error.response)
             return error.response
         } else {
